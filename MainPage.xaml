@@ -1,0 +1,248 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp1.MainPage"
+             Title="My To-Do List"
+             BackgroundColor="#F0F4F8">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- TOP: ListView -->
+        <VerticalStackLayout Grid.Row="0" Spacing="0">
+
+            <Label Text="Tasks"
+                   FontSize="13"
+                   FontAttributes="Bold"
+                   TextColor="#718096"
+                   Margin="20,14,20,6"/>
+
+            <ListView x:Name="todoLV"
+                      HorizontalOptions="Fill"
+                      VerticalOptions="FillAndExpand"
+                      HasUnevenRows="True"
+                      SeparatorVisibility="None"
+                      BackgroundColor="Transparent"
+                      ItemSelected="TodoLV_OnItemSelected"
+                      ItemTapped="todoLV_ItemTapped"
+                      Margin="12,0,12,0">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <Frame BackgroundColor="#FFFFFF"
+                                   CornerRadius="14"
+                                   BorderColor="Transparent"
+                                   Padding="14,12"
+                                   Margin="0,4,0,4"
+                                   HasShadow="True">
+                                <Grid HorizontalOptions="Fill">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="40"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Check Button -->
+                                    <Button Grid.Row="0"
+                                            Grid.RowSpan="3"
+                                            Grid.Column="0"
+                                            Text="{Binding statusIcon}"
+                                            FontSize="20"
+                                            BackgroundColor="Transparent"
+                                            Padding="0"
+                                            ClassId="{Binding id}"
+                                            Clicked="ToggleDone"
+                                            VerticalOptions="Center"/>
+
+                                    <!-- Title -->
+                                    <Label Grid.Row="0" Grid.Column="1"
+                                           Text="{Binding title}"
+                                           FontSize="15"
+                                           FontAttributes="{Binding titleStyle}"
+                                           TextColor="{Binding titleColor}"
+                                           TextDecorations="{Binding titleDecoration}"
+                                           LineBreakMode="TailTruncation"
+                                           VerticalOptions="Center"/>
+
+                                    <!-- Detail -->
+                                    <Label Grid.Row="1" Grid.Column="1"
+                                           Text="{Binding detail}"
+                                           FontSize="13"
+                                           TextColor="{Binding subTextColor}"
+                                           TextDecorations="{Binding titleDecoration}"
+                                           LineBreakMode="TailTruncation"
+                                           VerticalOptions="Center"
+                                           Margin="0,2,0,0"/>
+
+                                    <!-- Notes -->
+                                    <Label Grid.Row="2" Grid.Column="1"
+                                           Text="{Binding notes}"
+                                           FontSize="12"
+                                           TextColor="{Binding subTextColor}"
+                                           TextDecorations="{Binding titleDecoration}"
+                                           LineBreakMode="TailTruncation"
+                                           VerticalOptions="Center"
+                                           Margin="0,2,0,0"
+                                           IsVisible="{Binding hasNotes}"/>
+
+                                    <!-- Delete -->
+                                    <Button Grid.Row="0"
+                                            Grid.RowSpan="3"
+                                            Grid.Column="2"
+                                            Text="🗑"
+                                            FontSize="16"
+                                            BackgroundColor="Transparent"
+                                            TextColor="#FC8181"
+                                            ClassId="{Binding id}"
+                                            Padding="0"
+                                            Clicked="DeleteToDoItem"
+                                            VerticalOptions="Center"/>
+                                </Grid>
+                            </Frame>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <!-- Empty State -->
+            <Label x:Name="emptyLabel"
+                   Text="No tasks yet. Tap + to add one! 🎉"
+                   FontSize="14"
+                   TextColor="#A0AEC0"
+                   HorizontalOptions="Center"
+                   IsVisible="False"
+                   Margin="0,40,0,0"/>
+
+        </VerticalStackLayout>
+
+        <!-- BOTTOM: FAB + Expandable Form -->
+        <VerticalStackLayout Grid.Row="1" Spacing="0">
+
+            <!-- Expandable Form Panel -->
+            <Frame x:Name="formPanel"
+                   BackgroundColor="#FFFFFF"
+                   CornerRadius="0"
+                   BorderColor="Transparent"
+                   Padding="20,16"
+                   HasShadow="True"
+                   IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+
+                    <Label x:Name="formTitleLabel"
+                           Text="New To-Do"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#2D3748"/>
+
+                    <!-- Title -->
+                    <Frame BackgroundColor="#EDF2F7" CornerRadius="12" BorderColor="Transparent" Padding="16,4" HasShadow="False">
+                        <Entry x:Name="titleEntry"
+                               Placeholder="Title"
+                               PlaceholderColor="#A0AEC0"
+                               TextColor="#2D3748"
+                               Keyboard="Text"
+                               ReturnType="Next"
+                               MaxLength="50"
+                               BackgroundColor="Transparent"/>
+                    </Frame>
+
+                    <!-- Details -->
+                    <Frame BackgroundColor="#EDF2F7" CornerRadius="12" BorderColor="Transparent" Padding="16,8" HasShadow="False">
+                        <Editor x:Name="detailsEditor"
+                                Placeholder="Details"
+                                PlaceholderColor="#A0AEC0"
+                                TextColor="#2D3748"
+                                MaxLength="240"
+                                Keyboard="Text"
+                                HeightRequest="60"
+                                BackgroundColor="Transparent"/>
+                    </Frame>
+
+                    <!-- Notes -->
+                    <Frame BackgroundColor="#EDF2F7" CornerRadius="12" BorderColor="Transparent" Padding="16,8" HasShadow="False">
+                        <Editor x:Name="notesEditor"
+                                Placeholder="Notes (optional)"
+                                PlaceholderColor="#A0AEC0"
+                                TextColor="#2D3748"
+                                MaxLength="240"
+                                Keyboard="Text"
+                                HeightRequest="60"
+                                BackgroundColor="Transparent"/>
+                    </Frame>
+
+                    <!-- Buttons -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Button x:Name="addBtn"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="3"
+                                IsVisible="True"
+                                Text="Add To-Do"
+                                TextColor="#FFFFFF"
+                                BackgroundColor="#7C9CBF"
+                                CornerRadius="12"
+                                FontAttributes="Bold"
+                                Clicked="AddToDoItem"/>
+                        <Button x:Name="editBtn"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                IsVisible="False"
+                                Text="Save Edit"
+                                TextColor="#FFFFFF"
+                                BackgroundColor="#68D391"
+                                CornerRadius="12"
+                                FontAttributes="Bold"
+                                Clicked="EditToDoItem"/>
+                        <Button x:Name="cancelBtn"
+                                Grid.Column="2"
+                                IsVisible="False"
+                                Text="Cancel"
+                                TextColor="#FFFFFF"
+                                BackgroundColor="#FC8181"
+                                CornerRadius="12"
+                                FontAttributes="Bold"
+                                Clicked="CancelEdit"/>
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- FAB Bar -->
+            <Frame BackgroundColor="#FFFFFF"
+                   BorderColor="Transparent"
+                   CornerRadius="0"
+                   Padding="20,12"
+                   HasShadow="True">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Add a new task"
+                           FontSize="14"
+                           TextColor="#A0AEC0"
+                           VerticalOptions="Center"/>
+                    <Frame Grid.Column="1"
+                           BackgroundColor="#7C9CBF"
+                           CornerRadius="20"
+                           BorderColor="Transparent"
+                           Padding="0"
+                           HeightRequest="40"
+                           WidthRequest="40"
+                           HasShadow="True">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnFabTapped"/>
+                        </Frame.GestureRecognizers>
+                        <Label x:Name="fabIcon"
+                               Text="+"
+                               FontSize="24"
+                               TextColor="#FFFFFF"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Frame>
+                </Grid>
+            </Frame>
+
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>
